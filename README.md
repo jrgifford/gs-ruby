@@ -1,8 +1,8 @@
 # GS Ruby
 
-Simple wrapper for the [Ghostscript](https://www.ghostscript.com/) command – it's assumed that you have the `gs` command installed.
+Simple wrapper for the [Ghostscript](https://www.ghostscript.com/) command - it's assumed that you have the `gs` command installed.
 
-**Note:** This was developed against version _9.20_ of the Ghostscript command and is a work-in-progress. No doubt there are some issues (perhaps even major ones – namespacing, for instance?).
+**Security note:** PostScript and PDF files can be hostile. Use a maintained Ghostscript release; Ghostscript 9.50 or newer enables SAFER mode by default, and this wrapper also passes `-dSAFER` by default for compatibility with older supported deployments. For untrusted uploads, run Ghostscript in a sandboxed worker account or container with resource limits and tightly controlled read/write paths.
 
 For more detailed documentation, take a look at the source docs – http://www.rubydoc.info/github/lshepstone/gs-ruby
 
@@ -30,6 +30,12 @@ Typical usage might look like:
 GS.run('input.ps', GS::OUTPUT_FILE => 'output.pdf')
 ```
 
+For paths containing spaces or shell metacharacters, pass inputs as an array so each path is preserved as one Ghostscript argument:
+
+```ruby
+GS.run(['incoming/input file.ps'], GS::OUTPUT_FILE => 'output.pdf')
+```
+
 Or using a block to work with the command before it's run:
 
 ```ruby
@@ -50,7 +56,7 @@ end
 
 #### Logging
 
-By default all output is logged to `$stdout`, but the logger can be configured:
+Logging is disabled by default to avoid leaking command lines, customer file paths, output paths, or Ghostscript diagnostics into application logs. A logger can be configured when you explicitly want command diagnostics:
 
 ```ruby
 # For a single command instance.

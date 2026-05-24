@@ -38,14 +38,17 @@ describe GS::Configuration do
     context 'when no default options have been set' do
       before { configuration.default_options = nil }
 
-      it 'returns an empty set of options' do
-        expect(configuration.default_options).to eql(GS::BATCH => nil)
+      it 'returns the safe default options' do
+        expect(configuration.default_options).to eql(
+          GS::BATCH => nil,
+          GS::SAFER => nil
+        )
       end
     end
   end
 
   describe '#logger' do
-    let(:logger) { double('progname=' => nil) }
+    let(:logger) { double }
 
     context 'when a logger has been set' do
       before { configuration.logger = logger }
@@ -56,19 +59,25 @@ describe GS::Configuration do
     end
 
     context 'when no logger has been set' do
-      before { allow(Logger).to receive(:new).and_return(logger) }
-
-      it 'returns a new logger configured to write to STDOUT' do
-        expect(Logger).to receive(:new).with($stdout)
-
-        configuration.logger
+      it 'returns a null logger' do
+        expect(configuration.logger).to be_a(GS::NullLogger)
       end
 
       it 'configures the logger to use the bin path as the prog name' do
-        expect(logger).to receive(:progname=).with(configuration.bin_path)
-
-        configuration.logger
+        expect(configuration.logger.progname).to eql(configuration.bin_path)
       end
+    end
+  end
+
+  describe '#allow_unsafe_options?' do
+    it 'defaults to false' do
+      expect(configuration.allow_unsafe_options?).to be(false)
+    end
+
+    it 'returns true when unsafe options are explicitly allowed' do
+      configuration.allow_unsafe_options = true
+
+      expect(configuration.allow_unsafe_options?).to be(true)
     end
   end
 end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
+require 'gs-ruby/options'
 require 'gs-ruby/command'
 require 'gs-ruby/configuration'
-require 'gs-ruby/options'
 require 'gs-ruby/version'
 
 # GS Ruby is a simple wrapper for the Ghostscript command - it's assumed
@@ -29,8 +29,8 @@ require 'gs-ruby/version'
 #
 # == Logging
 #
-# By default all output is logged to +$stdout+, but the logger can be
-# configured:
+# Logging is disabled by default to avoid leaking command lines, paths, or
+# Ghostscript diagnostics, but the logger can be configured:
 #
 #    # For a single command instance.
 #    GS.run('input.ps') do |command|
